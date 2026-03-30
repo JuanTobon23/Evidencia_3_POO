@@ -4,9 +4,9 @@ public class Usuario {
     private String nombre;
     private String apellido;
     private int numeroIdentificacion;
-    private int librosPrestados = 0; // Usado para llevar el conteo interno
+    private int librosPrestados = 0;
 
-    //CONSTRUCTOR
+    // CONSTRUCTOR
     public Usuario(int id, String nombre, String apellido, int dni) {
         this.idUsuario = id;
         this.nombre = nombre;
@@ -15,56 +15,78 @@ public class Usuario {
         this.librosPrestados = 0;
     }
 
-    //MÉTODOS 
+    // Muestra polimorfismo: las subclases pueden cambiar su limite
+    protected int getLimitePrestamo() {
+        return 3;
+    }
 
-    // Método 1: tomarPrestado()
+    public int getIdUsuario() {
+        return idUsuario;
+    }
+
+    public String getNombreCompleto() {
+        return nombre + " " + apellido;
+    }
+
+    public int getNumeroIdentificacion() {
+        return numeroIdentificacion;
+    }
+
+    // Metodo 1: tomarPrestado()
     public void tomarPrestado() {
-       if (this.librosPrestados < 3) {
-         this.librosPrestados++;
-         System.out.println("Libro tomado con exito. Total" + this.librosPrestados);
-       }
-       else {
-        System.out.println("No se pueden tomar prestados más de 3 libros. Límite alcanzado.");
-       }
-    
+        if (this.puedeTomarPrestado()) {
+            this.librosPrestados++;
+            System.out.println("Libro tomado con exito. Total: " + this.librosPrestados);
+        } else {
+            System.out.println("No se pueden tomar prestados mas de " + getLimitePrestamo() + " libros. Limite alcanzado.");
+        }
     }
-    
-    // Método 2: devolverLibro()
+
+    // Sobrecarga de metodo: permite asociar el prestamo a un libro concreto
+    public void tomarPrestado(Libro libro) {
+        tomarPrestado();
+        if (libro != null) {
+            System.out.println("Usuario " + getNombreCompleto() + " realizo una solicitud de prestamo.");
+        }
+    }
+
+    // Metodo 2: devolverLibro()
     public void devolverLibro() {
-        if (this.librosPrestados > 0) this.librosPrestados--;
+        if (this.librosPrestados > 0) {
+            this.librosPrestados--;
+        }
     }
 
-    // Método 3: puedeTomarPrestado()
+    // Metodo 3: puedeTomarPrestado()
     public boolean puedeTomarPrestado() {
-        return this.librosPrestados < 3; // Lógica basada en el 0..3 del diagrama
+        return this.librosPrestados < getLimitePrestamo();
     }
 
-    // Método 4: cantidadLibrosPrestados()
+    // Metodo 4: cantidadLibrosPrestados()
     public int cantidadLibrosPrestados() {
         return this.librosPrestados;
     }
 
-    // Método 5: mostrarInformacion()
+    // Metodo 5: mostrarInformacion()
     public void mostrarInformacion() {
         System.out.println("ID Usuario: " + idUsuario);
         System.out.println("Nombre: " + nombre);
         System.out.println("Apellido: " + apellido);
-        System.out.println("Número de Identificación: " + numeroIdentificacion);
-        System.out.println("Libros Prestados: " + librosPrestados + "/3");
-    
+        System.out.println("Numero de Identificacion: " + numeroIdentificacion);
+        System.out.println("Libros Prestados: " + librosPrestados + "/" + getLimitePrestamo());
     }
 
     public boolean tieneEsteIdUsuario(String idUsuarioBusqueda) {
-    return this.idUsuario == Integer.parseInt(idUsuarioBusqueda);
+        return this.idUsuario == Integer.parseInt(idUsuarioBusqueda);
+    }
+
+    public void informarSituacion() {
+        System.out.println("Libros prestados a " + this.nombre + ": " + this.librosPrestados + "/" + getLimitePrestamo());
+    }
+
+    // Sobrecarga de metodo para agregar contexto al reporte
+    public void informarSituacion(String contexto) {
+        System.out.println("[" + contexto + "]");
+        informarSituacion();
+    }
 }
-
-  
-public void informarSituacion() {
-    System.out.println("Libros prestados a " + this.nombre + ": " + this.librosPrestados);
-}
-
-} 
-
-    
-
-

@@ -1,13 +1,16 @@
+import java.time.LocalDate;
+
 public class Biblioteca {
-    //ATRIBUTOS 
+    // ATRIBUTOS
     private String nombre;
     private String direccion;
-    
-    // Listas internas para que los métodos tengan dónde buscar
-    private Libro[] inventario = new Libro[10];
-    private Usuario[] socios = new Usuario[10];
+
+    // Listas internas para que los metodos tengan donde buscar
+    private Libro[] inventario = new Libro[20];
+    private Usuario[] socios = new Usuario[20];
     private int totalLibros = 0;
     private int totalUsuarios = 0;
+    private int secuenciaPrestamos = 1;
 
     // --- CONSTRUCTOR ---
     public Biblioteca(String nombre, String direccion) {
@@ -15,76 +18,118 @@ public class Biblioteca {
         this.direccion = direccion;
     }
 
-    //MÉTODOS
+    // METODOS
 
     public void mostrarInformacion() {
         System.out.println("Nombre: " + nombre);
-        System.out.println("Dirección: " + direccion);
+        System.out.println("Direccion: " + direccion);
     }
 
-    // Método 1: agregarLibro()
+    // Metodo 1: agregarLibro()
     public void agregarLibro(Libro l) {
-        if (totalLibros < 10) {
+        if (l == null) {
+            return;
+        }
+        if (totalLibros < inventario.length) {
             inventario[totalLibros] = l;
             totalLibros++;
         }
     }
 
-    // Método 2: registrarUsuario()
+    // Sobrecarga para agregar varios libros en una sola llamada
+    public void agregarLibro(Libro... libros) {
+        if (libros == null) {
+            return;
+        }
+        for (Libro libro : libros) {
+            agregarLibro(libro);
+        }
+    }
+
+    // Metodo 2: registrarUsuario()
     public void registrarUsuario(Usuario u) {
-        if (totalUsuarios < 10) {
+        if (u == null) {
+            return;
+        }
+        if (totalUsuarios < socios.length) {
             socios[totalUsuarios] = u;
             totalUsuarios++;
         }
     }
 
-    // Método 3: prestarLibro()
-    public void prestarLibro(Libro l, Usuario u) {
-        if (l.estaDisponible() && u.puedeTomarPrestado()) {
-            l.actualizarDisponibilidad(false);
-            u.tomarPrestado();
-            System.out.println("Préstamo concedido.");
+    // Sobrecarga para registrar varios usuarios
+    public void registrarUsuario(Usuario... usuarios) {
+        if (usuarios == null) {
+            return;
+        }
+        for (Usuario usuario : usuarios) {
+            registrarUsuario(usuario);
         }
     }
 
-    // Método 4: devolverLibro()
+    // Metodo 3: prestarLibro()
+    public void prestarLibro(Libro l, Usuario u) {
+        if (l != null && u != null && l.estaDisponible() && u.puedeTomarPrestado()) {
+            l.actualizarDisponibilidad(false);
+            u.tomarPrestado(l);
+            System.out.println("Prestamo concedido.");
+        } else {
+            System.out.println("No fue posible realizar el prestamo.");
+        }
+    }
+
+    // Sobrecarga con duracion para generar un comprobante de prestamo
+    public Prestamo prestarLibro(Libro l, Usuario u, int diasPrestamo) {
+        prestarLibro(l, u);
+        if (l != null && u != null && !l.estaDisponible()) {
+            LocalDate inicio = LocalDate.now();
+            LocalDate limite = inicio.plusDays(Math.max(1, diasPrestamo));
+            return new Prestamo(secuenciaPrestamos++, inicio, null, limite);
+        }
+        return null;
+    }
+
+    // Metodo 4: devolverLibro()
     public void devolverLibro(Libro l, Usuario u) {
+        if (l == null || u == null) {
+            return;
+        }
         l.actualizarDisponibilidad(true);
         u.devolverLibro();
-        System.out.println("Devolución procesada.");
+        System.out.println("Devolucion procesada.");
     }
 
-    // Método 5: buscarLibroPorTitulo()
-public Libro buscarLibroPorTitulo(String titulo) {
-    for (int i = 0; i < totalLibros; i++) {
-        if (inventario[i].tieneEsteTitulo(titulo)) { 
-            return inventario[i];
+    // Metodo 5: buscarLibroPorTitulo()
+    public Libro buscarLibroPorTitulo(String titulo) {
+        for (int i = 0; i < totalLibros; i++) {
+            if (inventario[i].tieneEsteTitulo(titulo)) {
+                return inventario[i];
+            }
         }
+        return null;
     }
-    return null; // No encontrado
-}
 
-    // Método 6: buscarLibroPorAutor()
+    // Metodo 6: buscarLibroPorAutor()
     public Libro buscarLibroPorAutor(String autor) {
         for (int i = 0; i < totalLibros; i++) {
             if (inventario[i].tieneEsteAutor(autor)) {
                 return inventario[i];
             }
         }
-        return null; // No encontrado
+        return null;
     }
 
-    // Método 7: buscarUsuario por id()
+    // Metodo 7: buscarUsuario por id()
     public Usuario buscarUsuario(int idUsuario) {
         for (int i = 0; i < totalUsuarios; i++) {
             if (socios[i].tieneEsteIdUsuario(String.valueOf(idUsuario))) {
                 return socios[i];
             }
         }
-        return null; // No encontrado
+        return null;
     }
 
-    // Método 8: listarLibrosDisponibles()
+    // Metodo 8: listarLibrosDisponibles()
     public void listarLibrosDisponibles() {
         System.out.println("--- LIBROS DISPONIBLES ---");
         for (int i = 0; i < totalLibros; i++) {
@@ -95,7 +140,7 @@ public Libro buscarLibroPorTitulo(String titulo) {
         }
     }
 
-    // Método 9: listarLibrosPrestados()
+    // Metodo 9: listarLibrosPrestados()
     public void listarLibrosPrestados() {
         System.out.println("--- LIBROS PRESTADOS ---");
         for (int i = 0; i < totalLibros; i++) {
@@ -106,19 +151,14 @@ public Libro buscarLibroPorTitulo(String titulo) {
         }
     }
 
-    // Método 10: librosPrestadosAlUsuario()
-public void librosPrestadosAlUsuario(int idUsuario) {
-    Usuario usuario = buscarUsuario(idUsuario);
-    
-    if (usuario != null) {
-        usuario.informarSituacion(); 
-    } else {
-        System.out.println("Usuario no encontrado.");
+    // Metodo 10: librosPrestadosAlUsuario()
+    public void librosPrestadosAlUsuario(int idUsuario) {
+        Usuario usuario = buscarUsuario(idUsuario);
+
+        if (usuario != null) {
+            usuario.informarSituacion("Consulta en biblioteca");
+        } else {
+            System.out.println("Usuario no encontrado.");
+        }
     }
 }
-
-
-
-}
-
-
